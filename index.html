@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Start Academy | Where Futures Begin</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- main navigation -->
+    <header class="site-header">
+        <div class="container header-flex">
+            <div class="logo-area">
+                <i class="fas fa-graduation-cap logo-icon"></i>
+                <h1 class="school-name-head" id="schoolNameDisplay">Smart Start Academy</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#">Academics</a></li>
+                    <li><a href="#">Admissions</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero section with live school tagline -->
+        <section class="hero-section">
+            <div class="container hero-content">
+                <h2 id="heroTagline">Nurturing Excellence, Inspiring Curiosity</h2>
+                <p id="heroSubtext">Welcome to a community of lifelong learners.</p>
+                <a href="#" class="btn-primary">Explore Programs <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </section>
+
+        <!-- About & contact info section (editable data) -->
+        <section class="about-section">
+            <div class="container">
+                <div class="about-grid">
+                    <div class="about-text">
+                        <h3>About Our School</h3>
+                        <div id="welcomeMessageContent">
+                            <p>Empowering students with 21st-century skills, character development, and academic excellence. We create a safe, inclusive environment where every child thrives.</p>
+                        </div>
+                        <div class="contact-details" id="contactDetailsBlock">
+                            <p><i class="fas fa-map-marker-alt"></i> <span id="schoolAddress">123 Education Blvd, Learning City, LC 56789</span></p>
+                            <p><i class="fas fa-phone-alt"></i> <span id="schoolPhone">+1 (555) 123-4567</span></p>
+                            <p><i class="fas fa-envelope"></i> <span id="schoolEmail">contact@smartstart.edu</span></p>
+                        </div>
+                    </div>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <i class="fas fa-user-graduate"></i>
+                            <span class="stat-number">500+</span>
+                            <span>Students</span>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span class="stat-number">45+</span>
+                            <span>Faculty</span>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-medal"></i>
+                            <span class="stat-number">12+</span>
+                            <span>Awards</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- announcements section (dynamic) -->
+        <section class="announcements-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3><i class="fas fa-bullhorn"></i> Latest News & Announcements</h3>
+                    <span class="header-line"></span>
+                </div>
+                <div id="announcementsList" class="announcements-grid">
+                    <!-- dynamic announcements loaded from backend -->
+                    <div class="loader">Loading updates...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- footer note -->
+        <footer class="site-footer">
+            <div class="container">
+                <p>&copy; <span id="footerYear"></span> Smart Start Academy — Building bright futures.</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Frontend public script — fetch and display live school data & announcements
+        const API_BASE = '/api';
+
+        async function fetchSchoolData() {
+            try {
+                const res = await fetch(`${API_BASE}/school`);
+                if (!res.ok) throw new Error('Failed to fetch school info');
+                const data = await res.json();
+                // update DOM
+                document.getElementById('schoolNameDisplay').innerText = data.schoolName || 'Smart Start Academy';
+                document.getElementById('heroTagline').innerText = data.tagline || 'Nurturing Excellence, Inspiring Curiosity';
+                document.getElementById('welcomeMessageContent').innerHTML = `<p>${data.welcomeMessage || 'Empowering students with 21st-century skills...'}</p>`;
+                document.getElementById('schoolAddress').innerText = data.address || '123 Education Blvd, Learning City';
+                document.getElementById('schoolPhone').innerText = data.phone || '+1 (555) 123-4567';
+                document.getElementById('schoolEmail').innerText = data.email || 'contact@smartstart.edu';
+                const heroSub = document.getElementById('heroSubtext');
+                if (heroSub) heroSub.innerText = data.heroSubtext || 'Welcome to a community of lifelong learners.';
+            } catch (err) {
+                console.error('Error loading school data:', err);
+            }
+        }
+
+        async function fetchAnnouncements() {
+            try {
+                const res = await fetch(`${API_BASE}/announcements`);
+                if (!res.ok) throw new Error('Failed announcements');
+                const announcements = await res.json();
+                renderAnnouncements(announcements);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('announcementsList').innerHTML = '<p class="error-text">Unable to load updates. Please try again later.</p>';
+            }
+        }
+
+        function renderAnnouncements(announcements) {
+            const container = document.getElementById('announcementsList');
+            if (!announcements.length) {
+                container.innerHTML = '<div class="no-announcements">✨ No announcements at the moment. Check back soon!</div>';
+                return;
+            }
+            const html = announcements.map(ann => `
+                <div class="announcement-card">
+                    <div class="announcement-date"><i class="far fa-calendar-alt"></i> ${formatDate(ann.date)}</div>
+                    <h4>${escapeHtml(ann.title)}</h4>
+                    <p>${escapeHtml(ann.content)}</p>
+                </div>
+            `).join('');
+            container.innerHTML = html;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Just now';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+                return c;
+            });
+        }
+
+        document.getElementById('footerYear').innerText = new Date().getFullYear();
+
+        fetchSchoolData();
+        fetchAnnouncements();
+        // refresh each 30 seconds optional (light auto sync)
+        setInterval(fetchAnnouncements, 30000);
+    </script>
+</body>
+</html>
